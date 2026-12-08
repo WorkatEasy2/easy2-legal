@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Reads the official monthly petrol 95 price (inland + coast) from news feeds and writes data/fuel.json.
+Runs daily in GitHub Actions. Fails loudly (=> GitHub e-mails the owner) when the stored price is over 40 days old."""
+import json, re, sys, html, datetime, urllib.request, xml.etree.ElementTree as ET
+
+FEEDS = ["https://businesstech.co.za/news/energy/feed/", "https://www.carmag.co.za/feed/",
+         "https://businesstech.co.za/news/feed/", "https://www.autotrader.co.za/cars/news-and-advice/feed/"]
+OUT = "data/fuel.json"
+MONTHS = "january february march april may june july august september october november december".split()
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Easy2 fuel price check)"})
+    return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+
+def text_of(s):
+    s = re.sub(r"<(script|style)[\s\S]*?</\1>", " ", s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", html.unescape(s))
+
+def num(x): return float(x.replace(",", "."))
+
+def price_after(txt, key, nxt_keys):
+    """First 'Petrol 95' price in a segment that starts at an occurrence of key (and ends at the next key)."""
+    low = txt.lower(); start = 0
+    while True:
+        i = low.find(key, start)
+        if i < 0: return None
+        start = i + 1
+        seg = txt[i:i + 700]
+        for k in nxt_keys:
+            j = seg.lower().find(k, len(key))
+            if j > 0: seg = seg[:j]
+        m = re.search(r"95[^0-9]{0,40}?R\s?(\d{2}[.,]\d{2})(?:\s*\|?\s*R\s?(\d{2}[.,]\d{2}))?", seg, re.I)
+        if m: return num(m.group(2) or m.group(1))
+
+def parse(txt):
+    inland = price_after(txt, "inland", ["coast"])
+    coast = price_after(txt, "coast", ["inland"])
+    if inland is None or coast is None: return None
+    if not (12 <= coast <= 45 and 12 <= inland <= 45 and 0 <= inland - coast <= 2.5): return None
+    return inland, coast
+
+def effective(txt, fallback):
+    m = re.search(r"(\d{1,2})\s+(%s)\s+(\d{4})" % "|".join(MONTHS), txt, re.I)
+    if m:
+        try: return datetime.date(int(m.group(3)), MONTHS.index(m.group(2).lower()) + 1, int(m.group(1)))
+        except ValueError: pass
+    return fallback
+
+cur = json.load(open(OUT))
+today = datetime.date.today()
+best = None
+for f in FEEDS:
+    try:
+        root = ET.fromstring(get(f))
+    except Exception as e:
+        print("feed failed", f, e); continue
+    for it in root.iter("item"):
+        title = (it.findtext("title") or "")
+        if not re.search(r"(official|confirmed|announced).{0,40}(petrol|fuel)|(petrol|fuel).{0,40}(price|prices).{0,30}(official|confirmed|from)", title, re.I): continue
+        if re.search(r"forecast|expected|could|set to|predict", title, re.I): continue
+        body = it.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or it.findtext("description") or ""
+        txt = text_of(body)
+        if len(txt) < 600:
+            try: txt = text_of(get(it.findtext("link")))
+            except Exception as e: print("article failed", title, e); continue
+        pr = parse(txt)
+        pub = it.findtext("pubDate") or ""
+        try: pd = datetime.datetime.strptime(pub[:25], "%a, %d %b %Y %H:%M:%S").date()
+        except Exception: pd = today
+        print("candidate:", title, pr, pd)
+        if not pr: continue
+        eff = effective(txt, pd)
+        if (today - eff).days > 45: continue
+        if best is None or eff > best[0]: best = (eff, pr, f, title)
+
+if best:
+    eff, (inl, co), f, title = best
+    new = {"inland": inl, "coast": co, "effective": eff.isoformat(), "month": eff.strftime("%Y-%m"),
+           "source": title[:80], "checked": today.isoformat()}
+    if eff.isoformat() >= cur.get("effective", ""):
+        if (inl, co) != (cur["inland"], cur["coast"]) or eff.isoformat() != cur["effective"]:
+            print("updated:", new)
+        else:
+            new["source"] = cur["source"]
+        json.dump(new, open(OUT, "w"), ensure_ascii=False)
+        open(OUT, "a").write("\n")
+else:
+    print("no newer official price found")
+
+age = (today - datetime.date.fromisoformat(json.load(open(OUT))["effective"])).days
+print("stored price is", age, "days old")
+if age > 40:
+    print("ERROR: price is over 40 days old - the automatic check is not finding the new price"); sys.exit(1)
