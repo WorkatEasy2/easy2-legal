@@ -4,7 +4,7 @@ Runs daily in GitHub Actions. Fails loudly (=> GitHub e-mails the owner) when th
 import json, re, sys, html, datetime, urllib.request, xml.etree.ElementTree as ET
 
 FEEDS = ["https://businesstech.co.za/news/energy/feed/", "https://www.carmag.co.za/feed/",
-         "https://businesstech.co.za/news/feed/", "https://www.autotrader.co.za/cars/news-and-advice/feed/"]
+         "https://businesstech.co.za/news/feed/", "https://www.autotrader.co.za/cars/news-and-advice/feed/", "https://www.carmag.co.za/news/industry-news/feed/", "https://www.timeslive.co.za/motoring/rss/", "https://www.sanews.gov.za/rss.xml"]
 OUT = "data/fuel.json"
 MONTHS = "january february march april may june july august september october november december".split()
 
@@ -57,8 +57,9 @@ for f in FEEDS:
         print("feed failed", f, e); continue
     for it in root.iter("item"):
         title = (it.findtext("title") or "")
-        if not re.search(r"(official|confirmed|announced).{0,40}(petrol|fuel)|(petrol|fuel).{0,40}(price|prices).{0,30}(official|confirmed|from)", title, re.I): continue
-        if re.search(r"forecast|expected|could|set to|predict", title, re.I): continue
+        print("item:", title[:90])
+        if not re.search(r"(fuel|petrol)\W+prices?|prices?\W+(for|of|in)\W+(petrol|fuel)", title, re.I): continue
+        if re.search(r"forecast|expected|could|predict|projection|early data|mid-month|looking", title, re.I): continue
         body = it.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or it.findtext("description") or ""
         txt = text_of(body)
         if len(txt) < 600:
