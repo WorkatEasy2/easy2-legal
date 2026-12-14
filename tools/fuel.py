@@ -33,6 +33,26 @@ def price_after(txt, key, nxt_keys):
         m = re.search(r"95[^0-9]{0,40}?R\s?(\d{2}[.,]\d{2})(?:\s*\|?\s*R\s?(\d{2}[.,]\d{2}))?", seg, re.I)
         if m: return num(m.group(2) or m.group(1))
 
+def diesel_after(txt, key, nxt_keys):
+    """First 'Diesel 0.005% / 50ppm' price in a segment starting at key (the month's price is the last one on a table row)."""
+    low = txt.lower(); start = 0
+    while True:
+        i = low.find(key, start)
+        if i < 0: return None
+        start = i + 1
+        seg = txt[i:i + 900]
+        for k in nxt_keys:
+            j = seg.lower().find(k, len(key))
+            if j > 0: seg = seg[:j]
+        m = re.search(r"(?:0[.,]005\s?%|50\s?ppm)[^R]{0,70}?R\s?(\d{2}[.,]\d{2})(?:\s*\|?\s*R\s?(\d{2}[.,]\d{2}))?", seg, re.I)
+        if m: return num(m.group(2) or m.group(1))
+
+def parse_diesel(txt):
+    inl = diesel_after(txt, "inland", ["coast"]); co = diesel_after(txt, "coast", ["inland"])
+    if inl is None or co is None: return None
+    if not (12 <= inl <= 50 and 12 <= co <= 50 and 0 <= inl - co <= 3.5): return None
+    return inl, co
+
 def parse(txt):
     inland = price_after(txt, "inland", ["coast"])
     coast = price_after(txt, "coast", ["inland"])
@@ -73,14 +93,17 @@ for f in FEEDS:
         if not pr: continue
         eff = effective(txt, pd)
         if (today - eff).days > 45: continue
-        if best is None or eff > best[0]: best = (eff, pr, f, title)
+        dz = parse_diesel(txt)
+        if best is None or eff > best[0]: best = (eff, pr, f, title, dz)
 
 if best:
-    eff, (inl, co), f, title = best
+    eff, (inl, co), f, title, dz = best
     new = {"inland": inl, "coast": co, "effective": eff.isoformat(), "month": eff.strftime("%Y-%m"),
            "source": title[:80], "checked": today.isoformat()}
+    if dz: new["diesel"] = {"inland": dz[0], "coast": dz[1], "grade": "0.005% (50ppm), wholesale"}
+    elif cur.get("diesel") and cur.get("month") == new["month"]: new["diesel"] = cur["diesel"]
     if eff.isoformat() >= cur.get("effective", ""):
-        if (inl, co) != (cur["inland"], cur["coast"]) or eff.isoformat() != cur["effective"]:
+        if (inl, co) != (cur["inland"], cur["coast"]) or eff.isoformat() != cur["effective"] or new.get("diesel") != cur.get("diesel"):
             print("updated:", new)
         else:
             new["source"] = cur["source"]
