@@ -4,12 +4,12 @@
 import fs from 'node:fs';
 
 const HOSTS = (process.env.DIRECTORY_HOSTS ? process.env.DIRECTORY_HOSTS.split(',') : [
-  'https://groupcast.app', 'https://word4me.app', 'https://easy2try.app', 'https://easy2community.app',
+  'https://word4me.app', 'https://easy2try.app', 'https://easy2community.app',
   'https://artcast.app', 'https://clientcast.app', 'https://cookingcast.app', 'https://hobbycast.app',
   'https://learnercast.app', 'https://supportercast.app',
-]);                                   // easy2.work is the test platform and is left out on purpose
+]);                                   // Left out on purpose: easy2.work (test platform) and groupcast.app (private, never on the public page)
 const LABELS = {
-  'https://groupcast.app': 'Groupcast', 'https://word4me.app': 'Word4Me', 'https://easy2try.app': 'Easy2Try',
+  'https://word4me.app': 'Word4Me', 'https://easy2try.app': 'Easy2Try',
   'https://easy2community.app': 'Easy2Community', 'https://artcast.app': 'Artcast', 'https://clientcast.app': 'Clientcast',
   'https://cookingcast.app': 'Cookingcast', 'https://hobbycast.app': 'Hobbycast', 'https://learnercast.app': 'Learnercast',
   'https://supportercast.app': 'Supportercast',
