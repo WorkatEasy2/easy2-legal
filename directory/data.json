@@ -1,28 +1,6 @@
 {
- "updated": "2026-12-21T07:07:00.120Z",
+ "updated": "2026-12-21T07:09:12.303Z",
  "platforms": {
-  "https://groupcast.app": {
-   "label": "Groupcast",
-   "items": [
-    {
-     "code": "722146",
-     "name": "Acme Group",
-     "kind": "group",
-     "tema": "ocean",
-     "url": "https://groupcast.app",
-     "branches": [
-      {
-       "name": "Johannesburg",
-       "code": ""
-      },
-      {
-       "name": "Parys",
-       "code": ""
-      }
-     ]
-    }
-   ]
-  },
   "https://word4me.app": {
    "label": "Word4Me",
    "items": [
