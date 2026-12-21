@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Churches, schools and businesses on Easy2</title>
+<meta name="description" content="Find a church, school or business that shares its news and messages through the Easy2 apps. Type its number into the app to follow it.">
+<style>
+:root{--bg:#f7f5ef;--fg:#1d2433;--soft:#5b6477;--card:#fff;--line:#e2ddd0;--accent:#d63d6a}
+@media (prefers-color-scheme:dark){:root{--bg:#141a28;--fg:#eef1f7;--soft:#a3adc2;--card:#1d2536;--line:#2c3650;--accent:#ff7da1}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.7rem;margin:0 0 6px}p.lead{color:var(--soft);margin:0 0 18px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px}.how ol{margin:6px 0 0 18px;padding:0}
+.btn{display:inline-block;margin:8px 8px 0 0;padding:9px 14px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem;margin:0 0 6px}
+.plat h2{font-size:1.15rem;margin:22px 0 8px}.plat small{color:var(--soft);font-weight:400}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.nm{font-weight:650}.meta{margin:4px 0}.pill{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-right:4px;color:var(--soft)}
+.code{font-size:.88rem;color:var(--soft)}.code b{color:var(--fg);font-size:1rem;letter-spacing:.03em}
+.open{display:inline-block;margin-top:6px;font-size:.88rem;color:var(--accent)}details{margin-top:6px;font-size:.88rem}.br{display:block;margin:4px 0 0 16px;list-style:disc}.c{color:var(--soft)}
+.none{display:none;color:var(--soft);padding:14px 0}footer{margin-top:34px;color:var(--soft);font-size:.85rem}footer a{color:var(--accent)}
+</style></head><body><main>
+<h1>Churches, schools and businesses on Easy2</h1>
+<p class="lead">These groups chose to be on this list. Follow one in the app to get its news and messages on your phone.</p>
+<div class="how"><b>How to follow one</b><ol><li>Install the app.</li><li>Choose <i>Add a group</i> and type the number you see below.</li></ol></div>
+<input id="q" type="search" placeholder="Search by name, town or number" aria-label="Search">
+<div id="none" class="none">Nothing found. Try another word.</div>
+
+<section class="plat" data-plat="Groupcast"><h2>Groupcast <small>1</small></h2><ul>
+<li class="card" data-s="acme group 722146 johannesburg parys">
+ <div class="nm">Acme Group</div>
+ <div class="meta"><span class="pill">Group with branches</span><span class="pill">2 branches</span></div>
+ <div class="code">Number to type in the app: <b>722146</b></div>
+ <a class="open" href="https://groupcast.app" rel="noopener">Open on the web</a>
+ <details><summary>Branches</summary><ul class="br"><li>Johannesburg</li><li>Parys</li></ul></details>
+</li></ul></section>
+<section class="plat" data-plat="Word4Me"><h2>Word4Me <small>1</small></h2><ul>
+<li class="card" data-s="god’s way ministries 477852 ">
+ <div class="nm">God’s Way Ministries</div>
+ <div class="meta"></div>
+ <div class="code">Number to type in the app: <b>477852</b></div>
+ <a class="open" href="https://gods-way-ministries.word4me.app" rel="noopener">Open on the web</a>
+ 
+</li></ul></section>
+<section class="plat" data-plat="Artcast"><h2>Artcast <small>1</small></h2><ul>
+<li class="card" data-s="maryna m 192095 ">
+ <div class="nm">Maryna M</div>
+ <div class="meta"></div>
+ <div class="code">Number to type in the app: <b>192095</b></div>
+ <a class="open" href="https://maryna-m.artcast.app" rel="noopener">Open on the web</a>
+ 
+</li></ul></section>
+<footer>Updated 21 December 2026 at 09:07. Want your group on this list? Ask your group admin to switch on <i>Show in the list</i>. <a href="https://easy2.co.za">easy2.co.za</a> · <a href="../">Privacy</a></footer>
+</main>
+<script>
+(function(){var q=document.getElementById('q'),none=document.getElementById('none');
+function f(){var v=q.value.trim().toLowerCase(),shown=0;
+document.querySelectorAll('.plat').forEach(function(p){var any=0;p.querySelectorAll('.card').forEach(function(c){var m=!v||c.getAttribute('data-s').indexOf(v)>-1;c.style.display=m?'':'none';if(m){any++;shown++}});p.style.display=any?'':'none'});
+none.style.display=shown?'none':'block'}
+q.addEventListener('input',f)})();
+</script></body></html>

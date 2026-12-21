@@ -1,0 +1,81 @@
+{
+ "updated": "2026-12-21T07:07:00.120Z",
+ "platforms": {
+  "https://groupcast.app": {
+   "label": "Groupcast",
+   "items": [
+    {
+     "code": "722146",
+     "name": "Acme Group",
+     "kind": "group",
+     "tema": "ocean",
+     "url": "https://groupcast.app",
+     "branches": [
+      {
+       "name": "Johannesburg",
+       "code": ""
+      },
+      {
+       "name": "Parys",
+       "code": ""
+      }
+     ]
+    }
+   ]
+  },
+  "https://word4me.app": {
+   "label": "Word4Me",
+   "items": [
+    {
+     "code": "477852",
+     "name": "God’s Way Ministries",
+     "kind": "",
+     "tema": "ocean",
+     "url": "https://gods-way-ministries.word4me.app",
+     "branches": []
+    }
+   ]
+  },
+  "https://easy2try.app": {
+   "label": "Easy2Try",
+   "items": []
+  },
+  "https://easy2community.app": {
+   "label": "Easy2Community",
+   "items": []
+  },
+  "https://artcast.app": {
+   "label": "Artcast",
+   "items": [
+    {
+     "code": "192095",
+     "name": "Maryna M",
+     "kind": "",
+     "tema": "rose",
+     "url": "https://maryna-m.artcast.app",
+     "branches": []
+    }
+   ]
+  },
+  "https://clientcast.app": {
+   "label": "Clientcast",
+   "items": []
+  },
+  "https://cookingcast.app": {
+   "label": "Cookingcast",
+   "items": []
+  },
+  "https://hobbycast.app": {
+   "label": "Hobbycast",
+   "items": []
+  },
+  "https://learnercast.app": {
+   "label": "Learnercast",
+   "items": []
+  },
+  "https://supportercast.app": {
+   "label": "Supportercast",
+   "items": []
+  }
+ }
+}
