@@ -1,0 +1,26 @@
+name: Update directory
+on:
+  schedule: [{ cron: '17 */3 * * *' }]   # every 3 hours
+  workflow_dispatch: {}
+  push:
+    paths: ['scripts/build-directory.mjs', '.github/workflows/directory.yml']
+permissions:
+  contents: write
+concurrency: directory
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/build-directory.mjs
+      - name: Commit if the list changed
+        run: |
+          git config user.name "easy2-directory-bot"
+          git config user.email "info@easy2.co.za"
+          git add directory
+          # the 'Updated ...' line changes every run, so only commit when the data itself changed
+          if git diff --cached --quiet -- directory/data.json; then echo "No change"; git reset -q; exit 0; fi
+          git commit -m "Update directory"
+          git push
